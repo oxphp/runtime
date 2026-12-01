@@ -197,6 +197,24 @@ final class FiberScopedRequestContext extends RequestContext
         return $this->inner()->isSecure();
     }
 
+    /**
+     * symfony/routing 8.2. The stock method applies the values to the instance it is
+     * called on and restores them in a `finally`, so here it runs on the caller's
+     * scope context: every service reading this context through the same scope sees
+     * the temporary values, and a request that runs while the callback is suspended
+     * sees its own. Not called on an older inner context, which has no such method.
+     *
+     * @template T
+     *
+     * @param callable():T $callback
+     *
+     * @return T
+     */
+    public function runWith(callable $callback, ?string $baseUrl = null, ?string $method = null, ?string $host = null, ?string $scheme = null, ?int $httpPort = null, ?int $httpsPort = null, ?string $pathInfo = null, ?string $queryString = null, ?array $parameters = null): mixed
+    {
+        return $this->inner()->runWith($callback, $baseUrl, $method, $host, $scheme, $httpPort, $httpsPort, $pathInfo, $queryString, $parameters);
+    }
+
     private function inner(): RequestContext
     {
         if ($this->constructing) {
