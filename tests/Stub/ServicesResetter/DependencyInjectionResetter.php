@@ -13,5 +13,5 @@ use Symfony\Component\DependencyInjection\ServicesResetterInterface;
  */
 final class DependencyInjectionResetter implements ServicesResetterInterface
 {
-    public function reset(): void {}
+    public function reset(bool $shutdown = false): void {}
 }

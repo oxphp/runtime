@@ -14,5 +14,5 @@ use Symfony\Component\HttpKernel\DependencyInjection\ServicesResetterInterface;
  */
 final class HttpKernelResetter implements ServicesResetterInterface
 {
-    public function reset(): void {}
+    public function reset(bool $shutdown = false): void {}
 }
