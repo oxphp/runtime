@@ -320,7 +320,7 @@ final class FiberIsolationPass implements CompilerPassInterface
             return [\sprintf('service "%s" uses %s, which does not exist', $id, $class)];
         }
 
-        if (\is_a($class, LegacyServicesResetterInterface::class, true)) {
+        if (\is_a($class, LegacyServicesResetterInterface::class, true) && !self::legacyResetterInterfaceIsAnAlias()) {
             $resetter = LegacyGuardedServicesResetter::class;
 
             return [];
@@ -333,6 +333,21 @@ final class FiberIsolationPass implements CompilerPassInterface
         }
 
         return [\sprintf('service "%s" uses %s, which implements neither %s nor %s', $id, $class, ServicesResetterInterface::class, LegacyServicesResetterInterface::class)];
+    }
+
+    /**
+     * From the later 8.1 patch releases on (and on 8.2), DependencyInjection's
+     * `ServicesResetterInterface` aliases HttpKernel's name to itself when it loads,
+     * so every class implementing it passes `is_a()` for HttpKernel's name too. There
+     * is then one interface, and the guard for DependencyInjection's is the one that
+     * names it. Checked without autoloading: `is_a()` returning `true` means the name
+     * was already loaded, and an alias reflects under its target's name.
+     */
+    private static function legacyResetterInterfaceIsAnAlias(): bool
+    {
+        return \interface_exists(ServicesResetterInterface::class, false)
+            && \interface_exists(LegacyServicesResetterInterface::class, false)
+            && new \ReflectionClass(LegacyServicesResetterInterface::class)->getName() === ServicesResetterInterface::class;
     }
 
     /**

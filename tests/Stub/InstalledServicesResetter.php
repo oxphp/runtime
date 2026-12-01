@@ -37,6 +37,18 @@ final class InstalledServicesResetter
     }
 
     /**
+     * Whether HttpKernel's `ServicesResetterInterface` name is an alias of
+     * DependencyInjection's, which DependencyInjection's sets up when it loads from the
+     * later 8.1 patch releases on. A class can't then implement both: they are one.
+     */
+    public static function httpKernelNameIsAnAlias(): bool
+    {
+        return self::inDependencyInjection()
+            && \interface_exists(LegacyServicesResetterInterface::class, false)
+            && new \ReflectionClass(LegacyServicesResetterInterface::class)->getName() === ServicesResetterInterface::class;
+    }
+
+    /**
      * The guard `FiberIsolationPass` installs around `stock()`; skips the test on http-kernel < 7.3.
      *
      * @return class-string<GuardedServicesResetter|LegacyGuardedServicesResetter>
