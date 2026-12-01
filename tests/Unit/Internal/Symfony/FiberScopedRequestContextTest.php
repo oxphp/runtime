@@ -111,6 +111,49 @@ final class FiberScopedRequestContextTest extends TestCase
         self::assertSame(self::expectedAfterClone(), $inRequest->result());
     }
 
+    public function test_run_with_applies_its_values_to_the_callers_request_only_and_restores_them(): void
+    {
+        self::requireRunWith();
+
+        $context = new FiberScopedRequestContext(new RequestContext('/base', 'GET', 'example.com', 'https'));
+
+        // Request A suspends inside the callback, while its temporary host is applied.
+        $a = RequestFiber::start(static function () use ($context): array {
+            $during = $context->runWith(static function () use ($context): array {
+                \Fiber::suspend();
+
+                // Read through the service again, now that request B has come and gone.
+                return [$context->getHost(), $context->getParameter('_locale')];
+            }, host: 'a.test', parameters: ['_locale' => 'ru']);
+
+            return [$during, [$context->getHost(), $context->hasParameter('_locale')]];
+        });
+
+        $b = RequestFiber::start(static fn (): array => [$context->getHost(), $context->hasParameter('_locale')]);
+
+        $a->resume();
+
+        self::assertSame(['example.com', false], $b->result(), 'Request B must not see the values request A applied.');
+        self::assertSame([['a.test', 'ru'], ['example.com', false]], $a->result());
+    }
+
+    public function test_run_with_returns_the_callback_result_outside_worker_mode(): void
+    {
+        self::requireRunWith();
+
+        $context = new FiberScopedRequestContext(new RequestContext('/base', 'GET', 'example.com', 'https'));
+
+        self::assertSame('a.test', $context->runWith(static fn (): string => $context->getHost(), host: 'a.test'));
+        self::assertSame('example.com', $context->getHost());
+    }
+
+    private static function requireRunWith(): void
+    {
+        if (!\method_exists(RequestContext::class, 'runWith')) {
+            self::markTestSkipped('RequestContext::runWith() exists from symfony/routing 8.2.');
+        }
+    }
+
     /**
      * Mirrors `UrlMatcher`: `(clone $context)->fromRequest($request)` on a context that
      * already holds the current request's state.
