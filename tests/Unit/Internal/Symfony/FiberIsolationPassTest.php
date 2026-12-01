@@ -46,6 +46,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\UsageTrackingTo
 use Symfony\Component\Security\Http\Firewall\ContextListener;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
 use Symfony\Component\Translation\DataCollectorTranslator;
+use Symfony\Component\Translation\DependencyInjection\Translator as ContainerTranslator;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Translation\Translator;
 
@@ -179,7 +180,7 @@ final class FiberIsolationPassTest extends TestCase
         self::assertSame(
             'service "request_stack" uses ArrayObject instead of Symfony\Component\HttpFoundation\RequestStack; '
             . 'service "security.untracked_token_storage" uses ArrayObject instead of Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage; '
-            . 'service "translator.default" uses ArrayObject instead of Symfony\Bundle\FrameworkBundle\Translation\Translator or Symfony\Component\Translation\Translator',
+            . 'service "translator.default" uses ArrayObject instead of Symfony\Bundle\FrameworkBundle\Translation\Translator or Symfony\Component\Translation\DependencyInjection\Translator or Symfony\Component\Translation\Translator',
             $c->getParameter('oxphp_runtime.fiber_isolation_reason'),
         );
     }
@@ -353,7 +354,8 @@ final class FiberIsolationPassTest extends TestCase
         self::assertFalse($c->getParameter('oxphp_runtime.fiber_isolation'));
         self::assertSame(
             'service "translator.default" uses Symfony\Component\Translation\DataCollectorTranslator instead of '
-            . 'Symfony\Bundle\FrameworkBundle\Translation\Translator or Symfony\Component\Translation\Translator',
+            . 'Symfony\Bundle\FrameworkBundle\Translation\Translator or Symfony\Component\Translation\DependencyInjection\Translator or '
+            . 'Symfony\Component\Translation\Translator',
             $c->getParameter('oxphp_runtime.fiber_isolation_reason'),
         );
         self::assertFalse($c->hasDefinition('oxphp_runtime.translator'));
@@ -363,6 +365,21 @@ final class FiberIsolationPassTest extends TestCase
     {
         $c = self::stockContainer();
         $c->getDefinition('translator.default')->setClass(FrameworkTranslator::class);
+
+        new FiberIsolationPass()->process($c);
+
+        self::assertTrue($c->getParameter('oxphp_runtime.fiber_isolation'));
+        self::assertTrue($c->hasDefinition('oxphp_runtime.translator'));
+    }
+
+    public function test_the_translation_components_container_translator_class_is_scoped(): void
+    {
+        if (!\class_exists(ContainerTranslator::class)) {
+            self::markTestSkipped('symfony/translation has its container-aware Translator from 8.2, which FrameworkBundle 8.2 registers.');
+        }
+
+        $c = self::stockContainer();
+        $c->getDefinition('translator.default')->setClass(ContainerTranslator::class);
 
         new FiberIsolationPass()->process($c);
 
