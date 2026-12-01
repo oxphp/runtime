@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\ServicesResetterInterface;
 use Symfony\Component\HttpKernel\DependencyInjection\ServicesResetter as LegacyServicesResetter;
 use Symfony\Component\HttpKernel\DependencyInjection\ServicesResetterInterface as LegacyServicesResetterInterface;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Service\ShutdownInterface;
 
 /**
  * The guard logic runs against a guard the installed Symfony can load. HttpKernel's
@@ -130,6 +131,57 @@ final class GuardedServicesResetterTest extends TestCase
         self::assertFalse($c->result(), 'Another request reaching it says nothing about this one.');
     }
 
+    public function test_a_shutdown_reset_reaches_the_inner_resetter_as_a_shutdown(): void
+    {
+        self::requireShutdownInterface();
+
+        $inner = self::shutdownRecorder();
+        $guarded = self::guarded($inner);
+
+        $guarded->reset();
+        $guarded->reset(true);
+
+        self::assertSame([false, true], $inner->calls);
+    }
+
+    public function test_a_shutdown_reset_also_waits_while_another_request_is_in_flight(): void
+    {
+        self::requireShutdownInterface();
+
+        $inner = self::shutdownRecorder();
+        $guarded = self::guarded($inner);
+
+        $a = RequestFiber::start(static function (): void {
+            \Fiber::suspend();
+        });
+
+        // Shutting services down now would close what request A is still using.
+        RequestFiber::start(static function () use ($guarded): void {
+            $guarded->reset(true);
+        });
+
+        self::assertSame([], $inner->calls);
+
+        $a->resume();
+    }
+
+    public function test_an_inner_resetter_without_a_shutdown_argument_is_called_without_one(): void
+    {
+        $inner = new class () implements ResetInterface {
+            /** @var list<list<mixed>> */
+            public array $calls = [];
+
+            public function reset(): void
+            {
+                $this->calls[] = \func_get_args();
+            }
+        };
+
+        self::guarded($inner)->reset(true);
+
+        self::assertSame([[]], $inner->calls);
+    }
+
     public function test_an_inner_failure_propagates_unchanged(): void
     {
         $failure = new \RuntimeException('inner reset failed');
@@ -164,6 +216,29 @@ final class GuardedServicesResetterTest extends TestCase
         $class = InstalledServicesResetter::guard();
 
         return new $class($inner);
+    }
+
+    private static function requireShutdownInterface(): void
+    {
+        if (!\interface_exists(ShutdownInterface::class)) {
+            self::markTestSkipped('symfony/service-contracts has ShutdownInterface from 3.7 (Symfony 8.2).');
+        }
+    }
+
+    /**
+     * @return ShutdownInterface&object{calls: list<bool>}
+     */
+    private static function shutdownRecorder(): ShutdownInterface
+    {
+        return new class () implements ShutdownInterface {
+            /** @var list<bool> */
+            public array $calls = [];
+
+            public function reset(bool $shutdown = false): void
+            {
+                $this->calls[] = $shutdown;
+            }
+        };
     }
 
     /**

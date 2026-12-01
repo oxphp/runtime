@@ -6,6 +6,7 @@ namespace OxPHP\Runtime\Internal\Symfony;
 
 use OxPHP\Runtime\Internal\Fiber\RequestScopes;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Service\ShutdownInterface;
 
 /**
  * @internal A `services_resetter` decorator that skips the reset while other requests are in flight.
@@ -50,11 +51,25 @@ abstract class AbstractGuardedServicesResetter implements ResetInterface
 
     public function __construct(private readonly ResetInterface $inner) {}
 
-    public function reset(): void
+    /**
+     * `$shutdown` is symfony/service-contracts' `ShutdownInterface` (Symfony 8.2), which
+     * `ServicesResetterInterface` extends from then on: `Container::reset(true)` passes
+     * `true` when the kernel shuts down, and the inner resetter may then release what
+     * its services hold. It is subject to the same in-flight rule, since releasing a
+     * connection another request is still using breaks that request. Older inner
+     * resetters take no argument and get none.
+     */
+    public function reset(bool $shutdown = false): void
     {
         RequestScopes::current()->set(self::reached(), true);
 
         if (RequestScopes::inFlight() > 1) {
+            return;
+        }
+
+        if ($shutdown && $this->inner instanceof ShutdownInterface) {
+            $this->inner->reset(true);
+
             return;
         }
 
