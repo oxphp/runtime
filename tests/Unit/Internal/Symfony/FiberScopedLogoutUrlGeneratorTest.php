@@ -79,6 +79,36 @@ final class FiberScopedLogoutUrlGeneratorTest extends TestCase
         self::assertSame(['/admin/logout', 'http://localhost/admin/logout'], $b->result());
     }
 
+    public function test_each_request_builds_the_logout_form_of_its_own_firewall(): void
+    {
+        if (!\method_exists(LogoutUrlGenerator::class, 'getLogoutForm')) {
+            self::markTestSkipped('LogoutUrlGenerator::getLogoutForm() exists from symfony/security-http 8.2.');
+        }
+
+        $generator = self::generator();
+        $generator->registerListener('admin', '/admin/logout', null, null);
+
+        $a = RequestFiber::start(static function () use ($generator): array {
+            $generator->setCurrentFirewall('main');
+            \Fiber::suspend();
+
+            return $generator->getLogoutForm();
+        });
+
+        $b = RequestFiber::start(static function () use ($generator): array {
+            $generator->setCurrentFirewall('admin');
+            \Fiber::suspend();
+
+            return $generator->getLogoutForm();
+        });
+
+        $a->resume();
+        $b->resume();
+
+        self::assertSame(['action' => '/logout', 'fields' => [], 'csrf_field' => null], $a->result());
+        self::assertSame(['action' => '/admin/logout', 'fields' => [], 'csrf_field' => null], $b->result());
+    }
+
     public function test_a_lazy_token_initializer_that_suspends_does_not_let_another_request_swap_the_firewall(): void
     {
         $tokenStorage = new FiberScopedTokenStorage();

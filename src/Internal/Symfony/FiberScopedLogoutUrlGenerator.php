@@ -100,6 +100,20 @@ final class FiberScopedLogoutUrlGenerator extends LogoutUrlGenerator
         return parent::getLogoutUrl($key);
     }
 
+    /**
+     * symfony/security-http 8.2. The parent resolves the listener the same way the
+     * URL getters do, reading the firewall fields before it touches the CSRF token
+     * manager or the router, so the same `prepare()` makes it safe.
+     *
+     * @return array{action: string, fields: array<string, string>, csrf_field: string|null}
+     */
+    public function getLogoutForm(?string $key = null): array
+    {
+        $this->prepare($key);
+
+        return parent::getLogoutForm($key);
+    }
+
     public function reset(): void
     {
         RequestScopes::current()->set($this->token, [null, null]);
