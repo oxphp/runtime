@@ -147,6 +147,36 @@ final class FiberScopedRequestContextTest extends TestCase
         self::assertSame('example.com', $context->getHost());
     }
 
+    public function test_run_with_restores_the_callers_request_when_the_callback_throws(): void
+    {
+        self::requireRunWith();
+
+        $context = new FiberScopedRequestContext(new RequestContext('/base', 'GET', 'example.com', 'https'));
+        $failure = new \RuntimeException('callback failed');
+
+        // Request A suspends inside the callback, then throws once request B has come and gone.
+        $a = RequestFiber::start(static function () use ($context, $failure): array {
+            try {
+                $context->runWith(static function () use ($failure): never {
+                    \Fiber::suspend();
+
+                    throw $failure;
+                }, host: 'a.test', parameters: ['_locale' => 'ru']);
+            } catch (\RuntimeException $caught) {
+                return [$caught, $context->getHost(), $context->hasParameter('_locale')];
+            }
+
+            return [];
+        });
+
+        $b = RequestFiber::start(static fn (): string => $context->getHost());
+
+        $a->resume();
+
+        self::assertSame('example.com', $b->result(), 'Request B must not see the values request A applied.');
+        self::assertSame([$failure, 'example.com', false], $a->result(), "The throw reaches the caller, and A's own context is restored.");
+    }
+
     private static function requireRunWith(): void
     {
         if (!\method_exists(RequestContext::class, 'runWith')) {

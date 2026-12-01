@@ -8,6 +8,7 @@ use OxPHP\Runtime\Internal\Fiber\RequestScopes;
 use OxPHP\Runtime\Internal\Symfony\FiberScopedLogoutUrlGenerator;
 use OxPHP\Runtime\Internal\Symfony\FiberScopedTokenStorage;
 use OxPHP\Runtime\Tests\Stub\RequestFiber;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -109,14 +110,35 @@ final class FiberScopedLogoutUrlGeneratorTest extends TestCase
         self::assertSame(['action' => '/admin/logout', 'fields' => [], 'csrf_field' => null], $b->result());
     }
 
-    public function test_a_lazy_token_initializer_that_suspends_does_not_let_another_request_swap_the_firewall(): void
+    /**
+     * @return iterable<string, array{string, mixed, mixed}>
+     */
+    public static function provideA_lazy_token_initializer_that_suspends_does_not_let_another_request_swap_the_firewallCases(): iterable
     {
+        yield 'getLogoutPath' => ['getLogoutPath', '/logout', '/admin/logout'];
+
+        yield 'getLogoutUrl' => ['getLogoutUrl', 'http://localhost/logout', 'http://localhost/admin/logout'];
+
+        yield 'getLogoutForm' => [
+            'getLogoutForm',
+            ['action' => '/logout', 'fields' => [], 'csrf_field' => null],
+            ['action' => '/admin/logout', 'fields' => [], 'csrf_field' => null],
+        ];
+    }
+
+    #[DataProvider('provideA_lazy_token_initializer_that_suspends_does_not_let_another_request_swap_the_firewallCases')]
+    public function test_a_lazy_token_initializer_that_suspends_does_not_let_another_request_swap_the_firewall(string $getter, mixed $expectedA, mixed $expectedB): void
+    {
+        if (!\method_exists(LogoutUrlGenerator::class, $getter)) {
+            self::markTestSkipped(\sprintf('LogoutUrlGenerator::%s() exists from symfony/security-http 8.2.', $getter));
+        }
+
         $tokenStorage = new FiberScopedTokenStorage();
         $generator = self::generator($tokenStorage);
         $generator->registerListener('admin', '/admin/logout', null, null);
 
         // Like a lazy firewall: reading the token runs an initializer that does hooked I/O.
-        $a = RequestFiber::start(static function () use ($generator, $tokenStorage): string {
+        $a = RequestFiber::start(static function () use ($generator, $tokenStorage, $getter): mixed {
             $generator->setCurrentFirewall('main');
             $tokenStorage->setInitializer(static function (): void {
                 \Fiber::suspend();
@@ -124,19 +146,19 @@ final class FiberScopedLogoutUrlGeneratorTest extends TestCase
 
             // The parent resolves the firewall from the token storage first; this
             // suspends inside that read, while request B runs.
-            return $generator->getLogoutPath();
+            return $generator->{$getter}();
         });
 
-        $b = RequestFiber::start(static function () use ($generator): string {
+        $b = RequestFiber::start(static function () use ($generator, $getter): mixed {
             $generator->setCurrentFirewall('admin');
 
-            return $generator->getLogoutPath();
+            return $generator->{$getter}();
         });
 
         $a->resume();
 
-        self::assertSame('/admin/logout', $b->result());
-        self::assertSame('/logout', $a->result());
+        self::assertSame($expectedB, $b->result());
+        self::assertSame($expectedA, $a->result());
     }
 
     public function test_without_a_current_firewall_it_still_throws_like_stock(): void
