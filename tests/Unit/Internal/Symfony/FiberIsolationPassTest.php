@@ -454,6 +454,10 @@ final class FiberIsolationPassTest extends TestCase
             self::markTestSkipped('Needs symfony/dependency-injection 8.1 and symfony/http-kernel 7.3 or later: both ServicesResetterInterfaces.');
         }
 
+        if (InstalledServicesResetter::httpKernelNameIsAnAlias()) {
+            self::markTestSkipped('This symfony/dependency-injection aliases HttpKernel\'s ServicesResetterInterface to its own: there is one interface.');
+        }
+
         $c = self::stockContainer();
         $c->getDefinition('services_resetter')->setClass(BothInterfacesResetter::class)->setArguments([]);
 
