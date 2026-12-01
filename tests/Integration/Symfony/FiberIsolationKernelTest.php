@@ -7,7 +7,9 @@ namespace OxPHP\Runtime\Tests\Integration\Symfony;
 use OxPHP\Runtime\Internal\Bridge\OxPHP;
 use OxPHP\Runtime\Internal\Fiber\RequestScopes;
 use OxPHP\Runtime\Internal\Runner\HttpKernelRunner;
+use OxPHP\Runtime\Internal\Symfony\AbstractGuardedServicesResetter;
 use OxPHP\Runtime\Tests\Integration\Symfony\App\ResetCounter;
+use OxPHP\Runtime\Tests\Integration\Symfony\App\ShutdownRecorder;
 use OxPHP\Runtime\Tests\Integration\Symfony\App\TestKernel;
 use OxPHP\Runtime\Tests\Stub\FakeOxRequest;
 use OxPHP\Runtime\Tests\Stub\OxPHPHarness;
@@ -292,6 +294,32 @@ final class FiberIsolationKernelTest extends TestCase
         self::assertSame(1, $harness->bailouts(), 'The first request bailed out in its streamed body.');
         self::assertTrue(RequestScopes::hasBailedOut());
         self::assertSame([1, 2], $resetsSeen, 'One reset per request, at its start.');
+    }
+
+    public function test_a_kernel_shutdown_reaches_kernel_reset_services_through_the_guard_as_a_shutdown(): void
+    {
+        if (Kernel::VERSION_ID < 80200) {
+            self::markTestSkipped('Needs symfony/http-kernel 8.2: Kernel::shutdown() sends reset(true) through Container::reset(true) from then on.');
+        }
+
+        $kernel = $this->bootKernel();
+        $container = $kernel->getContainer();
+        self::assertInstanceOf(AbstractGuardedServicesResetter::class, $container->get('services_resetter'));
+
+        // `ServicesResetter` skips services that were never instantiated.
+        $recorder = $container->get(ShutdownRecorder::class);
+        self::assertInstanceOf(ShutdownRecorder::class, $recorder);
+
+        // The second request's start resets, on an idle worker.
+        self::assertTrue($this->startRequest(Request::create('/main'))->isTerminated());
+        self::assertTrue($this->startRequest(Request::create('/main'))->isTerminated());
+
+        // Container::reset(true) passes the flag only to a ShutdownInterface: the
+        // guard must be one, and hand the flag on to the inner resetter.
+        $kernel->shutdown();
+        $this->kernel = null;
+
+        self::assertSame([false, true], $recorder->resets);
     }
 
     public function test_overlapping_requests_through_the_runner_keep_the_container(): void

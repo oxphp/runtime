@@ -186,6 +186,10 @@ final class TestKernel extends Kernel
         $services->set(ResetCounter::class)
             ->public()
             ->tag('kernel.reset', ['method' => 'reset']);
+
+        $services->set(ShutdownRecorder::class)
+            ->public()
+            ->tag('kernel.reset', ['method' => 'reset', 'on_shutdown' => 'flag']);
     }
 
     private function configureRoutes(RoutingConfigurator $routes): void
