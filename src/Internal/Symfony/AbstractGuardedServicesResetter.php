@@ -41,7 +41,7 @@ use Symfony\Contracts\Service\ShutdownInterface;
  * symfony/dependency-injection 8.1 moved `ServicesResetterInterface` there from
  * symfony/http-kernel (7.3 to 8.0), so there is a subclass for each: on 8.1
  * HttpKernel's extends DependencyInjection's, and its subclass has both types;
- * from the later 8.1 patch releases on, HttpKernel's name is an alias of
+ * from 8.1.12 on, HttpKernel's name is an alias of
  * DependencyInjection's, so both guards have both types.
  * `FiberIsolationPass` installs the one whose interface the decorated
  * `services_resetter` class implements, HttpKernel's when it implements both.

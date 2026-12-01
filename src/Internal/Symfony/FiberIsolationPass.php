@@ -340,7 +340,7 @@ final class FiberIsolationPass implements CompilerPassInterface
     }
 
     /**
-     * From the later 8.1 patch releases on (and on 8.2), DependencyInjection's
+     * From 8.1.12 on (and on 8.2), DependencyInjection's
      * `ServicesResetterInterface` aliases HttpKernel's name to itself when it loads,
      * so every class implementing it passes `is_a()` for HttpKernel's name too. There
      * is then one interface, and the guard for DependencyInjection's is the one that

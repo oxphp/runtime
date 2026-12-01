@@ -38,8 +38,8 @@ final class InstalledServicesResetter
 
     /**
      * Whether HttpKernel's `ServicesResetterInterface` name is an alias of
-     * DependencyInjection's, which DependencyInjection's sets up when it loads from the
-     * later 8.1 patch releases on. A class can't then implement both: they are one.
+     * DependencyInjection's, which DependencyInjection's sets up when it loads from
+     * 8.1.12 on. A class can't then implement both: they are one.
      */
     public static function httpKernelNameIsAnAlias(): bool
     {
