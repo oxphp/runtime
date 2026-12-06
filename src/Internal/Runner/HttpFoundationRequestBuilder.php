@@ -31,7 +31,7 @@ final class HttpFoundationRequestBuilder
             request:    \is_array($ox->payload()) ? $ox->payload() : [],
             attributes: [],
             cookies:    $ox->cookies(),
-            files:      $_FILES ?? [],
+            files:      $_FILES,
             server:     $server,
             content:    $ox->body(),
         );

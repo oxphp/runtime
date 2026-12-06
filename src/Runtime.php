@@ -31,6 +31,13 @@ final class Runtime extends SymfonyRuntime
     /** @var array<array-key, mixed> $_SERVER as it stood before the boot wrote into it. */
     private readonly array $serverBeforeBoot;
 
+    /**
+     * @param array{
+     *     psr17_factory?: object|string|null,
+     *     resetters?: array<array-key, ResetterInterface|callable>,
+     *     ...<string, mixed>
+     * } $options
+     */
     public function __construct(array $options = [])
     {
         // Taken before parent::__construct(), which is where dotenv boots.
@@ -78,7 +85,7 @@ final class Runtime extends SymfonyRuntime
                 => new HttpFoundationResponseRunner($application, $this->bridge),
 
             $application instanceof ResponseInterface
-                => new Psr7ResponseRunner($application, $this->bridge, $this->psr17),
+                => new Psr7ResponseRunner($application, $this->bridge),
 
             default => throw new \LogicException(\sprintf(
                 'OxPHP Runtime does not support application of type "%s". '

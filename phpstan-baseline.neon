@@ -1,0 +1,115 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Instantiated class HttpSoft\\Message\\ServerRequestFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class HttpSoft\\Message\\StreamFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class HttpSoft\\Message\\UploadedFileFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class HttpSoft\\Message\\UriFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class Laminas\\Diactoros\\ServerRequestFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class Laminas\\Diactoros\\StreamFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class Laminas\\Diactoros\\UploadedFileFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Instantiated class Laminas\\Diactoros\\UriFactory not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#1 \$sr of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\ServerRequestFactoryInterface, HttpSoft\\Message\\ServerRequestFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#1 \$sr of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\ServerRequestFactoryInterface, Laminas\\Diactoros\\ServerRequestFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#2 \$s of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\StreamFactoryInterface, HttpSoft\\Message\\StreamFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#2 \$s of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\StreamFactoryInterface, Laminas\\Diactoros\\StreamFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#3 \$uf of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\UploadedFileFactoryInterface, HttpSoft\\Message\\UploadedFileFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#3 \$uf of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\UploadedFileFactoryInterface, Laminas\\Diactoros\\UploadedFileFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#4 \$u of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\UriFactoryInterface, HttpSoft\\Message\\UriFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Parameter \#4 \$u of static method OxPHP\\Runtime\\Internal\\Emitter\\Psr17Factories\:\:fromQuad\(\) expects Psr\\Http\\Message\\UriFactoryInterface, Laminas\\Diactoros\\UriFactory given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Internal/Emitter/Psr17FactoryLocator.php
+
+		-
+			message: '#^Comparison operation "\<" between 70423 and 70300 is always false\.$#'
+			identifier: smaller.alwaysFalse
+			count: 1
+			path: src/Internal/Symfony/FiberIsolationPass.php
+
+		-
+			message: '#^Call to an undefined static method Symfony\\Component\\Security\\Http\\Logout\\LogoutUrlGenerator\:\:getLogoutForm\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/Internal/Symfony/FiberScopedLogoutUrlGenerator.php
+
+		-
+			message: '#^Call to an undefined method Symfony\\Component\\Routing\\RequestContext\:\:runWith\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Internal/Symfony/FiberScopedRequestContext.php

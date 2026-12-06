@@ -55,7 +55,7 @@ final class Psr15Runner extends AbstractHttpRunner
     {
         $server = ServerParams::build($ox, $this->serverSoftware ??= $this->bridge->serverSoftware());
         $req = Psr7Support::baseRequest($ox, $f->serverRequest, $f->stream, $server)
-            ->withUploadedFiles($this->convertFiles($_FILES ?? [], $f));
+            ->withUploadedFiles($this->convertFiles($_FILES, $f));
 
         $parsed = $ox->payload();
         if (\is_array($parsed) || \is_object($parsed)) {

@@ -1,0 +1,10 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80400
+    bootstrapFiles:
+        - tests/bootstrap.php
+    paths:
+        - src

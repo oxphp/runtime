@@ -21,7 +21,6 @@ use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\UsageTrackingTokenStorage;
 use Symfony\Component\Security\Http\Logout\LogoutUrlGenerator;
-use Symfony\Component\Translation\DependencyInjection\Translator as ContainerTranslator;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Translation\Translator;
 
@@ -78,11 +77,11 @@ final class FiberIsolationPass implements CompilerPassInterface
      * leaves FrameworkBundle's name as a deprecated alias), and the one both extend.
      * The decorator hides whatever else a custom class adds.
      *
-     * @var list<class-string>
+     * @var list<string>
      */
     private const array TRANSLATOR_CLASSES = [
         FrameworkTranslator::class,
-        ContainerTranslator::class,
+        'Symfony\\Component\\Translation\\DependencyInjection\\Translator',
         Translator::class,
     ];
 

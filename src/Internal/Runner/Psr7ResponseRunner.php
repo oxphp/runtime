@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OxPHP\Runtime\Internal\Runner;
 
 use OxPHP\Runtime\Internal\Bridge\OxPHP;
-use OxPHP\Runtime\Internal\Emitter\Psr17FactoryLocator;
 use OxPHP\Runtime\Internal\Emitter\ResponseEmitter;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Runtime\RunnerInterface;
@@ -23,7 +22,6 @@ final class Psr7ResponseRunner implements RunnerInterface
     public function __construct(
         private readonly ResponseInterface $response,
         OxPHP $bridge,
-        private readonly Psr17FactoryLocator $psr17, // kept for API symmetry; not used today
     ) {
         $this->emitter = new ResponseEmitter($bridge, replaceHeaders: true);
     }

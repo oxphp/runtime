@@ -518,6 +518,14 @@ Tested with `yiisoft/yii-runner` 2.2, `yiisoft/yii-runner-http` 3.2,
 enforced: they're general-purpose libraries, and a conflict on them would also
 block an older version in an app that doesn't use the Yii runner.
 
+## Development
+
+Install the development dependencies with `composer install`. Run the test
+suite with `vendor/bin/phpunit` and analyze production source with
+`composer analyse`. PHPStan targets PHP 8.4 and loads the OxPHP extension
+polyfills from the test bootstrap, so analysis also works without the extension
+installed.
+
 ## License
 
 MIT

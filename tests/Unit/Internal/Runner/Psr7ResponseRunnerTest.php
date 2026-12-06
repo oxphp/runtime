@@ -6,7 +6,6 @@ namespace OxPHP\Runtime\Tests\Unit\Internal\Runner;
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use OxPHP\Runtime\Internal\Bridge\OxPHP;
-use OxPHP\Runtime\Internal\Emitter\Psr17FactoryLocator;
 use OxPHP\Runtime\Internal\Runner\Psr7ResponseRunner;
 use OxPHP\Runtime\Tests\Stub\FakeOxRequest;
 use OxPHP\Runtime\Tests\Stub\MisreportedSizeStream;
@@ -37,7 +36,7 @@ final class Psr7ResponseRunnerTest extends TestCase
             ->withHeader('X-Test', 'yes')
             ->withBody($factory->createStream('hello'));
 
-        $runner = new Psr7ResponseRunner($response, new OxPHP(), new Psr17FactoryLocator());
+        $runner = new Psr7ResponseRunner($response, new OxPHP());
 
         \ob_start();
         $code = $runner->run();
@@ -55,7 +54,7 @@ final class Psr7ResponseRunnerTest extends TestCase
         $response = new Psr17Factory()->createResponse()->withBody(MisreportedSizeStream::pipe($body));
 
         \ob_start();
-        new Psr7ResponseRunner($response, new OxPHP(), new Psr17FactoryLocator())->run();
+        new Psr7ResponseRunner($response, new OxPHP())->run();
         $out = (string) \ob_get_clean();
 
         self::assertSame(\md5($body), \md5($out));
@@ -79,6 +78,6 @@ final class Psr7ResponseRunnerTest extends TestCase
         \header('Cache-Control: no-store, no-cache, must-revalidate');
         $response = new Psr17Factory()->createResponse()->withHeader('Cache-Control', 'public, max-age=60');
 
-        new Psr7ResponseRunner($response, new OxPHP(), new Psr17FactoryLocator())->run();
+        new Psr7ResponseRunner($response, new OxPHP())->run();
     }
 }
